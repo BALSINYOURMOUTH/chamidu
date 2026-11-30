@@ -15,25 +15,25 @@ export function createProductMessage(product, { quantity, receivingMethod }) {
     throw new TypeError("Choose delivery or pickup for the order.");
   }
 
-  const unit = product.unit === "piece" ? "piece" : product.unit;
-  const method = receivingMethod === "delivery" ? "Delivery" : "Pickup";
+  const unit = product.unit === "piece" ? "කෑල්ලකට" : "කිලෝග්‍රෑමයකට";
+  const method = receivingMethod === "delivery" ? "බෙදාහැරීම" : "පැමිණ ලබාගැනීම";
   const total = product.price * quantity;
   if (!Number.isFinite(total)) {
     throw new RangeError("Order total must be a finite amount.");
   }
   return [
-    "Hello! I would like to place an order.",
+    "ආයුබෝවන්! මට ඇණවුමක් කිරීමට අවශ්‍යයි.",
     "",
-    `Product: ${product.name}`,
-    `Price: Rs. ${Number(product.price).toLocaleString("en-LK")} per ${unit}`,
-    `Quantity: ${quantity}`,
-    `Total: Rs. ${total.toLocaleString("en-LK")}`,
+    `නිෂ්පාදනය: ${product.name} (${product.englishName})`,
+    `මිල: රු. ${Number(product.price).toLocaleString("en-LK")} / ${unit}`,
+    `ප්‍රමාණය: ${quantity}`,
+    `මුළු එකතුව: රු. ${total.toLocaleString("en-LK")}`,
     "",
-    `Receiving method: ${method}`,
+    `ලබාගැනීමේ ක්‍රමය: ${method}`,
     receivingMethod === "delivery"
-      ? "Delivery is available around Kahawatha, Godakawela, and Palmadulla only.\nArea: ___________\n\nPlease confirm availability and delivery charges, if any."
-      : "Please confirm availability and pickup details.",
+      ? "කහවත්ත (Kahawatha), ගොඩකවෙල (Godakawela) සහ පැල්මඩුල්ල (Palmadulla) අවට පමණක් බෙදාහැරීම සිදුකරයි.\nඔබේ ප්‍රදේශය: ___________\n\nකැවිලි තිබේද සහ බෙදාහැරීමේ ගාස්තුවක් තිබේදැයි තහවුරු කරන්න."
+      : "කැවිලි තිබේද, ලබාගන්නා වේලාව සහ ස්ථානය තහවුරු කරන්න.",
     "",
-    "Thank you!"
+    "ස්තුතියි!"
   ].join("\n");
 }

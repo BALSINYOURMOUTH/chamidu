@@ -11,9 +11,10 @@ const fulfillmentNote = document.querySelector("#fulfillmentNote");
 let selectedProduct = null;
 const supportedUnits = new Set(["piece", "1kg"]);
 const formatPrice = (price) => Number(price).toLocaleString("en-LK");
+const getUnitLabel = (unit) => unit === "piece" ? "කෑල්ලකට" : "කිලෝග්‍රෑමයකට";
 
 const fulfillmentNotes = {
-  delivery: "බෙදාහැරීම Kahawatha, Godakawela සහ Palmadulla අවට ප්‍රදේශවලට පමණි. ලිපිනය WhatsApp කතාබහේදී එවන්න; එය මෙම පිටුවේ නොගබඩා කරයි.",
+  delivery: "බෙදාහැරීම කහවත්ත (Kahawatha), ගොඩකවෙල (Godakawela) සහ පැල්මඩුල්ල (Palmadulla) අවට ප්‍රදේශවලට පමණි. ලිපිනය WhatsApp කතාබහේදී එවන්න; එය මෙම පිටුවේ නොගබඩා කරයි.",
   pickup: "ලබාගැනීමේ ස්ථානය සහ වේලාව WhatsApp හරහා තහවුරු කරගන්න."
 };
 
@@ -21,10 +22,9 @@ function openOrderDialog(product) {
   selectedProduct = product;
   orderForm.reset();
   orderQuantity.setCustomValidity("");
-  const unit = product.unit === "piece" ? "piece" : product.unit;
-  orderSummary.textContent = `Product: ${product.name} — Rs. ${formatPrice(product.price)} per ${unit}`;
+  orderSummary.textContent = `${product.name} — රු. ${formatPrice(product.price)} / ${getUnitLabel(product.unit)}`;
   updateOrderTotal();
-  fulfillmentNote.textContent = "ක්‍රමය තෝරන්න. බෙදාහැරීම Kahawatha, Godakawela සහ Palmadulla අවට ප්‍රදේශවලට පමණි.";
+  fulfillmentNote.textContent = "ක්‍රමය තෝරන්න. බෙදාහැරීම කහවත්ත (Kahawatha), ගොඩකවෙල (Godakawela) සහ පැල්මඩුල්ල (Palmadulla) අවට ප්‍රදේශවලට පමණි.";
   orderDialog.showModal();
   orderQuantity.focus();
 }
@@ -44,7 +44,7 @@ orderForm.addEventListener("submit", (event) => {
 
   const quantity = Number(orderQuantity.value);
   if (!Number.isSafeInteger(quantity) || quantity < 1) {
-    orderQuantity.setCustomValidity("Enter a whole quantity of at least 1.");
+    orderQuantity.setCustomValidity("1 හෝ ඊට වැඩි පූර්ණ සංඛ්‍යාවක් ඇතුළත් කරන්න.");
     orderQuantity.reportValidity();
     return;
   }
@@ -57,7 +57,7 @@ orderForm.addEventListener("submit", (event) => {
 
   const total = selectedProduct.price * quantity;
   if (!Number.isFinite(total)) {
-    orderQuantity.setCustomValidity("The total price is too large to calculate.");
+    orderQuantity.setCustomValidity("මුළු මිල ගණනය කළ නොහැක. කුඩා ප්‍රමාණයක් ඇතුළත් කරන්න.");
     orderQuantity.reportValidity();
     return;
   }
@@ -75,14 +75,14 @@ orderQuantity.addEventListener("input", () => {
 function updateOrderTotal() {
   const quantity = Number(orderQuantity.value);
   if (!selectedProduct || !Number.isSafeInteger(quantity) || quantity < 1) {
-    orderTotal.textContent = "Total: Rs. —";
+    orderTotal.textContent = "මුළු එකතුව: රු. —";
     return;
   }
 
   const total = selectedProduct.price * quantity;
   orderTotal.textContent = Number.isFinite(total)
-    ? `Total: Rs. ${formatPrice(total)}`
-    : "Total: Rs. —";
+    ? `මුළු එකතුව: රු. ${formatPrice(total)}`
+    : "මුළු එකතුව: රු. —";
 }
 
 function isProduct(product) {
@@ -142,16 +142,16 @@ function createProductCard(product) {
   const priceBlock = document.createElement("div");
   const price = document.createElement("div");
   price.className = "price";
-  price.textContent = `Rs. ${Number(product.price).toLocaleString("en-LK")}`;
+  price.textContent = `රු. ${Number(product.price).toLocaleString("en-LK")}`;
   const unit = document.createElement("div");
   unit.className = "unit";
-  unit.textContent = product.unit === "piece" ? "per piece" : product.unit;
+  unit.textContent = getUnitLabel(product.unit);
   priceBlock.append(price, unit);
 
   const orderLink = document.createElement("button");
   orderLink.className = "order-link";
   orderLink.type = "button";
-  orderLink.textContent = "Order ↗";
+  orderLink.textContent = "ඇණවුම් කරන්න ↗";
   orderLink.addEventListener("click", () => openOrderDialog(product));
 
   meta.append(priceBlock, orderLink);
@@ -162,7 +162,7 @@ function createProductCard(product) {
 
 async function loadProducts() {
   productGrid.setAttribute("aria-busy", "true");
-  productStatus.textContent = "Loading products…";
+  productStatus.textContent = "කැවිලි ලැයිස්තුව පූරණය වෙමින්…";
   try {
     const response = await fetch("./data/products.json");
     if (!response.ok) throw new Error(`Product list request failed (${response.status}).`);
@@ -174,10 +174,10 @@ async function loadProducts() {
     }
 
     productGrid.replaceChildren(...products.map(createProductCard));
-    productStatus.textContent = products.length ? "" : "Products are not available right now.";
+    productStatus.textContent = products.length ? "" : "දැනට කැවිලි නොමැත.";
   } catch (error) {
     productStatus.classList.add("error");
-    productStatus.textContent = "We couldn’t load the product list. Please try again later or contact us on WhatsApp.";
+    productStatus.textContent = "කැවිලි ලැයිස්තුව ලබාගත නොහැක. පසුව නැවත උත්සාහ කරන්න, නැත්නම් WhatsApp හරහා අප හා සම්බන්ධ වන්න.";
     console.error("Unable to load products:", error);
   } finally {
     productGrid.setAttribute("aria-busy", "false");

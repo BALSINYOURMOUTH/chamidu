@@ -1,12 +1,40 @@
 import { CONTACT, createWhatsAppUrl } from "./whatsapp.js";
 
+document.documentElement.classList.add("js");
+
+const menuToggle = document.querySelector("#menuToggle");
+const primaryNavigation = document.querySelector("#primaryNavigation");
+
+if (menuToggle && primaryNavigation) {
+  const setNavigationOpen = (isOpen) => {
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.setAttribute("aria-label", isOpen ? "මෙනුව වසන්න" : "මෙනුව විවෘත කරන්න");
+    primaryNavigation.classList.toggle("is-open", isOpen);
+  };
+
+  menuToggle.addEventListener("click", () => {
+    setNavigationOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+  });
+
+  primaryNavigation.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("a")) setNavigationOpen(false);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+      setNavigationOpen(false);
+      menuToggle.focus();
+    }
+  });
+}
+
 const orderMessages = {
-  delivery: "Hello! I would like to ask about delivery around Kahawatha, Godakawela, or Palmadulla. My area/address is: ",
-  pickup: "Hello! I would like to ask about placing an order for pickup."
+  delivery: "ආයුබෝවන්! කහවත්ත (Kahawatha), ගොඩකවෙල (Godakawela) හෝ පැල්මඩුල්ල (Palmadulla) අවට බෙදාහැරීම ගැන විමසීමට කැමතියි. මගේ ප්‍රදේශය/ලිපිනය: ",
+  pickup: "ආයුබෝවන්! ඇණවුමක් පැමිණ ලබාගැනීම ගැන විමසීමට කැමතියි."
 };
 
 document.querySelectorAll("[data-whatsapp-link]").forEach((link) => {
-  const message = orderMessages[link.dataset.orderOption] ?? "Hello! I would like to contact SP නිෂ්පාදන.";
+  const message = orderMessages[link.dataset.orderOption] ?? "ආයුබෝවන්! SP නිෂ්පාදන සමඟ සම්බන්ධ වීමට කැමතියි.";
   link.href = createWhatsAppUrl(message);
 });
 
@@ -38,4 +66,20 @@ heroImage.addEventListener("load", showHeroImage, { once: true });
 if (heroImage.complete) {
   if (heroImage.naturalWidth > 0) showHeroImage();
   else showHeroFallback();
+}
+
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll("[data-reveal]").forEach((element) => {
+    element.classList.add("reveal-pending");
+    revealObserver.observe(element);
+  });
 }
