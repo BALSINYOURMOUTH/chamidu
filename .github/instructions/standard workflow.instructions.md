@@ -1,6 +1,6 @@
 ---
 description: Describe when these instructions should be loaded by the agent based on task context
-#applyTo: 'all future freelancong projects' # when provided, instructions will automatically be added to the request context when the pattern matches an attached file
+applyTo: 'all future freelancong projects' # when provided, instructions will automatically be added to the request context when the pattern matches an attached file
 ---
 
 <!-- Tip: Use /create-instructions in chat to generate content with agent assistance -->
